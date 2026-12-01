@@ -1196,133 +1196,176 @@ async function revokeStaff(
 )}
 
   <div>
-  <h2>Organizer Dashboard</h2>
- 
-    <h2>Ticket Redemption</h2>
+   
+<section className="mx-auto mt-8 w-full max-w-3xl rounded-2xl border border-border bg-card p-6 shadow-lg sm:p-8">
+  <div className="mb-6">
+    <h2 className="text-2xl font-bold tracking-tight text-card-foreground">
+      Ticket Redemption
+    </h2>
+    <p className="mt-2 text-sm text-muted-foreground">
+      Verify a ticket holder's authorization before granting event access.
+    </p>
+  </div>
 
-  <p>
-    Paste the redemption authorization provided by the ticket owner.
-  </p>
- 
-  <button
-    onClick={() => setScannerActive(true)}
-  >
-    Scan QR Code
-  </button>
-
-  {scannerActive && (
-    <div style={{ marginTop: "15px", maxWidth: "500px" }}>
-      <div id="qr-reader"></div>
+  <div className="space-y-5">
+    <div>
+      <label className="mb-2 block text-sm font-semibold text-card-foreground">
+        Scan Ticket QR Code
+      </label>
 
       <button
-        onClick={() => setScannerActive(false)}
-        style={{ marginTop: "10px" }}
+        onClick={() => setScannerActive(true)}
+        className="rounded-lg border border-border bg-background px-4 py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-accent"
       >
-        Stop Scanner
+        Scan QR Code
       </button>
+
+      {scannerActive && (
+        <div className="mt-4 rounded-xl border border-border bg-background p-4">
+          <div id="qr-reader"></div>
+
+          <button
+            onClick={() => setScannerActive(false)}
+            className="mt-4 rounded-lg border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-accent"
+          >
+            Stop Scanner
+          </button>
+        </div>
+      )}
     </div>
-  )}
 
-  <textarea
-    placeholder="Paste redemption authorization here..."
-    value={redemptionInput}
-    onChange={(e) => {
-      setRedemptionInput(e.target.value);
-      setRedemptionPreview(null);
-    }}
-    rows={5}
-    style={{
-      width: "100%",
-      maxWidth: "600px",
-      marginBottom: "10px",
-    }}
-  />
+    <div>
+      <label className="mb-2 block text-sm font-semibold text-card-foreground">
+        Redemption Authorization
+      </label>
 
-  <br />
+      <textarea
+        placeholder="Paste redemption authorization here..."
+        value={redemptionInput}
+        onChange={(e) => {
+          setRedemptionInput(e.target.value);
+          setRedemptionPreview(null);
+        }}
+        rows={5}
+        className="w-full rounded-xl border border-border bg-background p-4 text-sm text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
+      />
+    </div>
 
-  <button
-    onClick={previewRedemptionAuthorization}
-  >
-    Preview Authorization
-  </button>
-
-  {redemptionPreview && (
-    <div
-      style={{
-        marginTop: "20px",
-        padding: "15px",
-        border: "1px solid #ccc",
-        borderRadius: "8px",
-        maxWidth: "600px",
-      }}
+    <button
+      onClick={previewRedemptionAuthorization}
+      className="w-full rounded-lg border border-border bg-background px-4 py-3 text-sm font-semibold text-foreground transition-colors hover:bg-accent"
     >
-      <h3>Authorization Preview</h3>
+      Preview Authorization
+    </button>
 
-      <p>
-        <strong>Ticket:</strong>{" "}
-        #{redemptionPreview.ticketId.toString()}
-      </p>
+    {redemptionPreview && (
+      <div className="rounded-xl border border-border bg-background p-5">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-lg font-bold text-card-foreground">
+            Authorization Preview
+          </h3>
 
-      <p>
-        <strong>Owner:</strong>{" "}
-        {redemptionPreview.owner.slice(0, 6)}...
-        {redemptionPreview.owner.slice(-4)}
-      </p>
+          <span
+            className={`rounded-full px-3 py-1 text-xs font-semibold ${
+              redemptionPreview.authorized &&
+              !redemptionPreview.expired &&
+              !redemptionPreview.redeemed
+                ? "bg-emerald-500/10 text-emerald-500"
+                : "bg-red-500/10 text-red-500"
+            }`}
+          >
+            {redemptionPreview.redeemed
+              ? "Already Redeemed"
+              : redemptionPreview.expired
+              ? "Expired"
+              : redemptionPreview.authorized
+              ? "Authorized"
+              : "Not Authorized"}
+          </span>
+        </div>
 
-      <p>
-        <strong>Event:</strong>{" "}
-        {redemptionPreview.eventName}
-      </p>
+        <div className="grid gap-4 text-sm sm:grid-cols-2">
+          <div>
+            <p className="text-muted-foreground">Ticket</p>
+            <p className="mt-1 font-semibold text-card-foreground">
+              #{redemptionPreview.ticketId.toString()}
+            </p>
+          </div>
 
-      <p>
-      <strong>Ticket Status:</strong>{" "}
-      {redemptionPreview.redeemed
-        ? "Already Redeemed"
-        : "Not Redeemed"}
-    </p>
+          <div>
+            <p className="text-muted-foreground">Owner</p>
+            <p className="mt-1 font-semibold text-card-foreground">
+              {redemptionPreview.owner.slice(0, 6)}...
+              {redemptionPreview.owner.slice(-4)}
+            </p>
+          </div>
 
-      <p>
-        <strong>Authorization:</strong>{" "}
-        {redemptionPreview.expired
-          ? "Expired"
-          : "Not Expired"}
-      </p>
+          <div>
+            <p className="text-muted-foreground">Event</p>
+            <p className="mt-1 font-semibold text-card-foreground">
+              {redemptionPreview.eventName}
+            </p>
+          </div>
 
-      <p>
-        <strong>Signature:</strong>{" "}
-        Verified on-chain during redemption
-      </p>
+          <div>
+            <p className="text-muted-foreground">Ticket Status</p>
+            <p className="mt-1 font-semibold text-card-foreground">
+              {redemptionPreview.redeemed
+                ? "Already Redeemed"
+                : "Not Redeemed"}
+            </p>
+          </div>
 
-      <p>
-        <strong>Your Access:</strong>{" "}
-        {redemptionPreview.authorized
-          ? "Authorized"
-          : "Not Authorized"}
-      </p>
+          <div>
+            <p className="text-muted-foreground">Authorization</p>
+            <p className="mt-1 font-semibold text-card-foreground">
+              {redemptionPreview.expired ? "Expired" : "Not Expired"}
+            </p>
+          </div>
 
-      <p>
-        <strong>Authorization Expires:</strong>{" "}
-        {new Date(
-          Number(redemptionPreview.deadline) * 1000
-        ).toLocaleString()}
-      </p>
-    </div>
-  )}
+          <div>
+            <p className="text-muted-foreground">Your Access</p>
+            <p className="mt-1 font-semibold text-card-foreground">
+              {redemptionPreview.authorized
+                ? "Authorized"
+                : "Not Authorized"}
+            </p>
+          </div>
 
- <button
-    onClick={handleRedemptionInput}
-    disabled={
-      redemptionLoading ||
-      !redemptionPreview ||
-      redemptionPreview.expired ||
-      redemptionPreview.redeemed ||
-      !redemptionPreview.authorized
-    }
-  >
-    {redemptionLoading
-      ? "Redeeming..."
-      : "Redeem Ticket"}
-  </button>
+          <div className="sm:col-span-2">
+            <p className="text-muted-foreground">Authorization Expires</p>
+            <p className="mt-1 font-semibold text-card-foreground">
+              {new Date(
+                Number(redemptionPreview.deadline) * 1000
+              ).toLocaleString()}
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-4 border-t border-border pt-4">
+          <p className="text-xs text-muted-foreground">
+            Signature: Verified on-chain during redemption.
+          </p>
+        </div>
+      </div>
+    )}
+
+    <button
+      onClick={handleRedemptionInput}
+      disabled={
+        redemptionLoading ||
+        !redemptionPreview ||
+        redemptionPreview.expired ||
+        redemptionPreview.redeemed ||
+        !redemptionPreview.authorized
+      }
+      className="w-full rounded-lg bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+    >
+      {redemptionLoading ? "Redeeming..." : "Redeem Ticket"}
+    </button>
+  </div>
+</section>
+
 
  
 <div className="mt-10 space-y-6">
